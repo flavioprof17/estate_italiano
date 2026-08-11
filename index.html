@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'estate a colori — Il taccuino delle parole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#EFE7D6;
+    --paper-2:#FBF6EC;
+    --card:#FFFFFF;
+    --ink:#2C2A24;
+    --ink-soft:#736B5E;
+    --line:#E3DAC8;
+    --rosso:#E8574B;
+    --giallo:#EEA92B;
+    --verde:#5AA167;
+    --blu:#3E7CB1;
+    --arancione:#EC873A;
+    --viola:#8B6BB1;
+    --good:#3F9A55;
+    --good-bg:#E7F3E9;
+    --warn:#D8564B;
+    --warn-bg:#FBE9E7;
+    --quad:#3E7CB1;
+    --quad-bg:#EAF1F8;
+    --radius:20px;
+    --shadow:0 10px 30px rgba(60,45,20,.10);
+    --shadow-sm:0 4px 14px rgba(60,45,20,.08);
+    --display:'Fredoka','Nunito',system-ui,sans-serif;
+    --body:'Nunito',system-ui,-apple-system,Segoe UI,sans-serif;
+    --hand:'Caveat',ui-rounded,cursive;
+  }
+  .signature{margin-top:18px}
+  .signature .sig-line{width:170px;height:1px;background:var(--line);margin:0 auto 4px}
+  .signature .sig-name{font-family:var(--hand);font-size:1.7rem;font-weight:700;color:var(--ink);line-height:1}
+  .signature .sig-role{font-family:var(--display);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-top:2px}
+  .sig-quad{margin-top:24px;text-align:right;padding-top:10px;border-top:1px dashed var(--line)}
+  .sig-quad .sig-name{font-family:var(--hand);font-size:1.5rem;font-weight:700;color:var(--ink);line-height:1}
+  .sig-quad .sig-role{font-family:var(--display);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:var(--body);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 500px at 12% -8%, #F6EFDE 0%, transparent 60%),
+      radial-gradient(900px 420px at 105% 0%, #F1E7D2 0%, transparent 55%),
+      var(--paper);
+    font-size:18px;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  .wrap{max-width:860px;margin:0 auto;padding:22px 18px 90px}
+  h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0}
+  button{font-family:var(--body);cursor:pointer}
+  :focus-visible{outline:3px solid #2C2A24;outline-offset:2px;border-radius:8px}
+
+  /* ---------- screens ---------- */
+  .screen{display:none;animation:fadeUp .35s ease}
+  .screen.active{display:block}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- HOME ---------- */
+  .hero{
+    position:relative;
+    background:linear-gradient(160deg,#FDF9F0,#F7EFDD);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:26px 24px 22px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+  }
+  .hero .kicker{
+    font-family:var(--display);font-weight:600;letter-spacing:.14em;
+    text-transform:uppercase;font-size:.72rem;color:var(--ink-soft);
+  }
+  .hero h1{font-size:2.5rem;font-weight:700;margin:.1em 0 .1em;color:var(--ink)}
+  .hero h1 .paint{
+    background:linear-gradient(90deg,var(--rosso),var(--arancione),var(--giallo),var(--verde),var(--blu),var(--viola));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero p.sub{font-size:1.05rem;color:var(--ink-soft);margin:.2em 0 0;max-width:44ch}
+  .palette-art{position:absolute;right:-10px;top:14px;width:150px;height:150px;opacity:.95;pointer-events:none}
+  @media (max-width:620px){.palette-art{display:none}}
+
+  .legend{
+    display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 4px;
+  }
+  .legend .chip{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);
+    padding:8px 14px;border-radius:999px;font-weight:700;font-size:.92rem;
+    box-shadow:var(--shadow-sm);
+  }
+  .legend .chip .ic{font-size:1.15rem}
+
+  .section-title{
+    font-family:var(--display);font-weight:600;font-size:1.15rem;
+    margin:26px 4px 12px;color:var(--ink);display:flex;align-items:center;gap:8px;
+  }
+
+  /* paintbox grid */
+  .paintbox{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+  @media (min-width:680px){.paintbox{grid-template-columns:repeat(3,1fr)}}
+  .blob{
+    position:relative;text-align:left;border:none;background:transparent;padding:0;
+    transition:transform .18s ease;
+  }
+  .blob:hover{transform:translateY(-5px)}
+  .blob:active{transform:translateY(-1px)}
+  .blob .dollop{
+    position:relative;border-radius:26px 30px 24px 28px;
+    padding:18px 16px 16px;color:#fff;min-height:132px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .blob .dollop::after{
+    content:"";position:absolute;right:-24px;top:-30px;width:90px;height:90px;
+    background:rgba(255,255,255,.16);border-radius:50%;
+  }
+  .blob .emoji{font-size:2rem;display:block;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15))}
+  .blob .b-title{font-family:var(--display);font-weight:700;font-size:1.18rem;margin-top:6px;line-height:1.1}
+  .blob .b-sub{font-size:.9rem;opacity:.95;margin-top:3px;font-weight:600}
+  .blob .done-badge{
+    position:absolute;top:12px;right:12px;background:#fff;color:var(--good);
+    width:32px;height:32px;border-radius:50%;display:none;align-items:center;justify-content:center;
+    font-weight:800;font-size:1.1rem;box-shadow:0 3px 8px rgba(0,0,0,.2);
+  }
+  .blob.done .done-badge{display:flex}
+  .blob.done .dollop{filter:saturate(1.05)}
+
+  .util-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+  @media (max-width:520px){.util-row{grid-template-columns:1fr}}
+  .util{
+    display:flex;align-items:center;gap:12px;text-align:left;
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:14px 16px;box-shadow:var(--shadow-sm);transition:transform .15s ease;
+    color:var(--ink);font-weight:700;font-size:1rem;
+  }
+  .util:hover{transform:translateY(-3px)}
+  .util .u-emoji{font-size:1.5rem}
+  .util .u-sub{display:block;font-weight:600;font-size:.82rem;color:var(--ink-soft)}
+
+  .teacher-note{
+    margin-top:22px;background:#FBF6EC;border:1px dashed var(--line);
+    border-radius:16px;padding:14px 16px;font-size:.9rem;color:var(--ink-soft);
+  }
+  .teacher-note b{color:var(--ink)}
+
+  /* ---------- ACTIVITY ---------- */
+  .backbar{
+    position:sticky;top:0;z-index:5;margin:-22px -18px 16px;padding:12px 18px;
+    background:rgba(239,231,214,.86);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .btn-back{
+    display:inline-flex;align-items:center;gap:8px;background:var(--card);
+    border:1px solid var(--line);border-radius:999px;padding:9px 16px;
+    font-weight:700;color:var(--ink);box-shadow:var(--shadow-sm);
+  }
+  .act-header{
+    border-radius:24px;padding:22px 22px;color:#fff;box-shadow:var(--shadow);
+    margin-bottom:20px;position:relative;overflow:hidden;
+  }
+  .act-header::after{content:"";position:absolute;right:-30px;bottom:-40px;width:130px;height:130px;background:rgba(255,255,255,.14);border-radius:50%}
+  .act-header .a-emoji{font-size:2.2rem}
+  .act-header h2{font-size:1.7rem;font-weight:700;margin-top:6px}
+  .act-header p{margin:4px 0 0;font-weight:600;opacity:.96;max-width:46ch}
+
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px 20px;box-shadow:var(--shadow-sm);margin-bottom:18px;
+  }
+  .card .task-num{
+    font-family:var(--display);font-weight:700;font-size:.8rem;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--ink-soft);display:inline-block;margin-bottom:2px;
+  }
+  .card h3{font-size:1.22rem;font-weight:600;margin-bottom:4px}
+  .instr{color:var(--ink-soft);font-weight:600;margin:2px 0 14px}
+  .read{
+    background:var(--paper-2);border-left:6px solid var(--line);border-radius:12px;
+    padding:14px 16px;font-size:1.12rem;line-height:1.75;margin:6px 0 16px;
+  }
+  .read strong{color:var(--ink)}
+
+  /* question / multiple choice */
+  .q{margin:16px 0}
+  .q .prompt{font-weight:700;font-size:1.08rem;margin-bottom:10px}
+  .word-big{font-family:var(--display);font-weight:600;color:var(--ink);
+    background:#FBF3E1;border:1px solid var(--line);border-radius:10px;padding:2px 12px;display:inline-block}
+  .opts{display:flex;flex-wrap:wrap;gap:10px}
+  .opt{
+    background:#fff;border:2px solid var(--line);border-radius:14px;
+    padding:12px 18px;font-weight:700;font-size:1.05rem;color:var(--ink);
+    min-height:52px;transition:transform .12s ease,background .15s,border-color .15s;
+  }
+  .opt:hover:not(.correct):not(:disabled){transform:translateY(-2px);border-color:#C9BFA9}
+  .opt.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+  .opt.wrong{background:var(--warn-bg);border-color:var(--warn);color:var(--warn);animation:shake .4s}
+  .opt:disabled{cursor:default;opacity:.55}
+  .opt.correct:disabled{opacity:1}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .praise{
+    display:none;margin-left:6px;font-family:var(--display);font-weight:700;
+    color:var(--good);font-size:1.05rem;
+  }
+  .q.solved .praise{display:inline}
+
+  /* inline categorize rows */
+  .rowlist{display:flex;flex-direction:column;gap:10px}
+  .rowitem{
+    display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+    background:var(--paper-2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  }
+  .rowitem .term{font-family:var(--display);font-weight:600;font-size:1.12rem;min-width:120px}
+  .rowitem .opts{margin-left:auto}
+  .rowitem .opt{padding:9px 15px;min-height:46px;font-size:1rem}
+
+  /* matching */
+  .match{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .match-col{display:flex;flex-direction:column;gap:10px}
+  .match-item{
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px;
+    font-weight:700;font-size:1.05rem;color:var(--ink);display:flex;align-items:center;
+    justify-content:center;gap:8px;min-height:64px;transition:transform .12s,border-color .15s,background .15s;
+  }
+  .match-item:hover:not(.matched){transform:translateY(-2px);border-color:#C9BFA9}
+  .match-item.sel{border-color:var(--blu);background:#EAF1F8}
+  .match-item.matched{background:var(--good-bg);border-color:var(--good);color:var(--good);cursor:default}
+  .match-item.miss{animation:shake .4s;border-color:var(--warn)}
+  .match-item svg{display:block}
+  .match-hint{font-weight:600;color:var(--ink-soft);font-size:.92rem;margin-top:10px}
+
+  /* ordering */
+  .order-items{display:flex;flex-direction:column;gap:10px}
+  .order-item{
+    background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;
+    font-weight:700;font-size:1.05rem;color:var(--ink);text-align:left;display:flex;align-items:center;gap:12px;
+    transition:transform .12s,border-color .15s,background .15s;
+  }
+  .order-item:hover:not(.used):not(.locked){transform:translateY(-2px);border-color:#C9BFA9}
+  .order-item .num{
+    width:34px;height:34px;flex:0 0 34px;border-radius:50%;border:2px dashed var(--line);
+    display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:700;color:var(--ink-soft);
+  }
+  .order-item.used .num{background:var(--blu);border-style:solid;border-color:var(--blu);color:#fff}
+  .order-item.locked{background:var(--good-bg);border-color:var(--good)}
+  .order-item.locked .num{background:var(--good);border-color:var(--good);color:#fff}
+  .order-item.miss{animation:shake .4s;border-color:var(--warn)}
+  .order-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .mini-btn{
+    background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 16px;
+    font-weight:700;color:var(--ink);
+  }
+  .mini-btn.primary{background:var(--verde);border-color:var(--verde);color:#fff}
+  .order-msg{margin-top:10px;font-weight:700;min-height:1.4em}
+  .order-msg.ok{color:var(--good)}
+  .order-msg.no{color:var(--warn)}
+
+  /* quaderno box */
+  .quad{
+    background:
+      linear-gradient(var(--quad-bg),var(--quad-bg)),
+      repeating-linear-gradient(transparent,transparent 31px,#D4E1F0 31px,#D4E1F0 32px);
+    border:1px solid #CFE0F0;border-left:8px solid var(--quad);border-radius:14px;
+    padding:16px 18px;margin:16px 0;
+  }
+  .quad .q-label{
+    display:inline-flex;align-items:center;gap:8px;font-family:var(--display);
+    font-weight:700;color:var(--quad);text-transform:uppercase;letter-spacing:.08em;
+    font-size:.82rem;margin-bottom:8px;
+  }
+  .quad p{margin:6px 0}
+  .quad ul{margin:8px 0 0;padding-left:22px}
+  .quad li{margin:5px 0;font-weight:600}
+  .quad .example{
+    display:inline-block;background:#fff;border:1px dashed var(--quad);border-radius:8px;
+    padding:2px 10px;font-family:var(--display);font-weight:600;color:var(--ink);margin-top:4px;
+  }
+
+  /* frames for copying */
+  .frames{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .frame{
+    background:#fff;border:1px dashed var(--viola);border-radius:10px;padding:8px 12px;
+    font-family:var(--display);font-weight:500;font-size:1.05rem;letter-spacing:.02em;
+  }
+  .frame .blank{color:var(--viola);letter-spacing:.15em}
+
+  /* canvas */
+  .canvas-wrap{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow-sm)}
+  #paint{display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;background:#fff}
+  .paint-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+  .swatch{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--line);}
+  .swatch.active{box-shadow:0 0 0 3px var(--ink);transform:scale(1.08)}
+  .tool-btn{background:#fff;border:2px solid var(--line);border-radius:12px;padding:9px 14px;font-weight:700;color:var(--ink)}
+  .brush-row{display:flex;align-items:center;gap:8px;margin-left:auto;font-weight:700;color:var(--ink-soft);font-size:.9rem}
+
+  /* finish button */
+  .finish-wrap{text-align:center;margin:26px 0 10px}
+  .btn-finish{
+    background:var(--ink);color:#fff;border:none;border-radius:16px;
+    padding:16px 30px;font-family:var(--display);font-weight:700;font-size:1.15rem;
+    box-shadow:var(--shadow);transition:transform .15s;
+  }
+  .btn-finish:hover{transform:translateY(-3px)}
+  .finish-msg{display:none;margin-top:14px;font-family:var(--display);font-weight:700;color:var(--good);font-size:1.2rem}
+  .finish-msg.show{display:block;animation:pop .4s}
+  @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+
+  /* quaderno index (print) */
+  .qi-block{margin-bottom:18px}
+  .qi-block h3{display:flex;align-items:center;gap:10px;font-size:1.15rem;margin-bottom:6px}
+  .qi-dot{width:16px;height:16px;border-radius:50%;display:inline-block}
+  .qi-block ul{margin:4px 0 0;padding-left:22px}
+  .qi-block li{margin:5px 0;font-weight:600}
+  .print-btn{
+    background:var(--verde);color:#fff;border:none;border-radius:14px;
+    padding:12px 22px;font-family:var(--display);font-weight:700;font-size:1.02rem;box-shadow:var(--shadow-sm);
+  }
+
+  /* diploma */
+  .diploma{
+    background:linear-gradient(160deg,#FFFDF7,#FBF3E1);
+    border:3px solid var(--giallo);border-radius:22px;padding:30px 26px;text-align:center;
+    box-shadow:var(--shadow);position:relative;
+  }
+  .diploma .seal{font-size:3rem}
+  .diploma h2{font-size:1.9rem;margin:8px 0 4px;color:var(--ink)}
+  .diploma .rainbow{
+    height:8px;border-radius:8px;margin:14px auto;max-width:280px;
+    background:linear-gradient(90deg,var(--rosso),var(--arancione),var(--giallo),var(--verde),var(--blu),var(--viola));
+  }
+  .diploma p{color:var(--ink-soft);font-weight:600;max-width:40ch;margin:8px auto}
+  .diploma .count{font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--ink)}
+  .diploma .stars{font-size:1.6rem;letter-spacing:6px;margin-top:6px}
+
+  .site-footer{text-align:center;color:var(--ink-soft);font-size:.82rem;margin-top:30px}
+
+  @media print{
+    body{background:#fff}
+    .backbar,.site-footer,.no-print{display:none!important}
+    .screen{display:none!important}
+    #screen-quaderno{display:block!important}
+    .card{box-shadow:none;border:1px solid #ccc}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ================= HOME ================= -->
+<section id="screen-home" class="screen active">
+  <div class="hero">
+    <svg class="palette-art" viewBox="0 0 120 120" aria-hidden="true">
+      <path d="M60 8C30 8 8 28 8 54c0 16 12 24 26 24 8 0 10 6 6 12-4 7 2 16 14 16 30 0 58-20 58-52C112 26 90 8 60 8Z" fill="#E8DcC2" stroke="#CDbF9f" stroke-width="2"/>
+      <circle cx="34" cy="40" r="8" fill="#E8574B"/>
+      <circle cx="58" cy="30" r="8" fill="#EEA92B"/>
+      <circle cx="82" cy="38" r="8" fill="#5AA167"/>
+      <circle cx="88" cy="62" r="8" fill="#3E7CB1"/>
+      <circle cx="70" cy="78" r="8" fill="#8B6BB1"/>
+      <circle cx="44" cy="66" r="8" fill="#EC873A"/>
+      <circle cx="60" cy="54" r="6" fill="#fff" opacity=".65"/>
+    </svg>
+    <div class="kicker">Compiti d'estate • Italiano</div>
+    <h1>L'estate <span class="paint">a colori</span></h1>
+    <p class="sub">Il tuo taccuino delle parole. Ogni colore è un gioco: leggi, ascolta le parole, scegli, disegna. Divertiti come un vero artista! 🎨</p>
+  </div>
+
+  <div class="legend">
+    <span class="chip"><span class="ic">👆</span> Tocca sullo schermo</span>
+    <span class="chip"><span class="ic">✏️</span> Scrivi sul quaderno</span>
+    <span class="chip"><span class="ic">🖍️</span> Disegna</span>
+  </div>
+
+  <div class="section-title">🎨 Apri il tuo paintbox</div>
+  <div class="paintbox" id="paintbox">
+    <button class="blob" data-goto="screen-rosso" data-key="rosso">
+      <div class="dollop" style="background:linear-gradient(150deg,#EF6A5F,#E8574B)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">🍎</span>
+        <span class="b-title">Rosso</span>
+        <span class="b-sub">Parole e colori</span>
+      </div>
+    </button>
+    <button class="blob" data-goto="screen-giallo" data-key="giallo">
+      <div class="dollop" style="background:linear-gradient(150deg,#F2B843,#EEA92B)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">☀️</span>
+        <span class="b-title">Giallo</span>
+        <span class="b-sub">La grammatica</span>
+      </div>
+    </button>
+    <button class="blob" data-goto="screen-verde" data-key="verde">
+      <div class="dollop" style="background:linear-gradient(150deg,#6BB077,#5AA167)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">📖</span>
+        <span class="b-title">Verde</span>
+        <span class="b-sub">Leggi e capisci</span>
+      </div>
+    </button>
+    <button class="blob" data-goto="screen-blu" data-key="blu">
+      <div class="dollop" style="background:linear-gradient(150deg,#4E8AC0,#3E7CB1)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">🤝</span>
+        <span class="b-title">Blu</span>
+        <span class="b-sub">Parole gentili</span>
+      </div>
+    </button>
+    <button class="blob" data-goto="screen-arancione" data-key="arancione">
+      <div class="dollop" style="background:linear-gradient(150deg,#F0964C,#EC873A)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">😊</span>
+        <span class="b-title">Arancione</span>
+        <span class="b-sub">Come ti senti?</span>
+      </div>
+    </button>
+    <button class="blob" data-goto="screen-viola" data-key="viola">
+      <div class="dollop" style="background:linear-gradient(150deg,#9A7CC0,#8B6BB1)">
+        <span class="done-badge">✓</span>
+        <span class="emoji">🖌️</span>
+        <span class="b-title">Viola</span>
+        <span class="b-sub">Racconta e disegna</span>
+      </div>
+    </button>
+  </div>
+
+  <div class="util-row">
+    <button class="util" data-goto="screen-quaderno">
+      <span class="u-emoji">📓</span>
+      <span>Compiti sul quaderno
+        <span class="u-sub">Tutti in un posto — da stampare</span></span>
+    </button>
+    <button class="util" data-goto="screen-diploma">
+      <span class="u-emoji">🏅</span>
+      <span>Il mio diploma
+        <span class="u-sub">Guarda i colori completati</span></span>
+    </button>
+  </div>
+
+  <div class="teacher-note">
+    <b>Come funziona:</b> alcune attività si fanno toccando lo schermo 👆, altre si fanno scrivendo sul quaderno ✏️ (le trovi nei riquadri azzurri) o disegnando 🖍️. Puoi rifare i giochi tutte le volte che vuoi. Non c'è fretta: un colore alla volta va benissimo.
+  </div>
+</section>
+
+<!-- ================= ROSSO ================= -->
+<section id="screen-rosso" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#EF6A5F,#E8574B)">
+    <span class="a-emoji">🍎</span>
+    <h2>Rosso — Parole e colori</h2>
+    <p>Leggi la piccola storia dei colori, poi collega le parole alle cose.</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Leggi</span>
+    <h3>L'artista e i suoi colori</h3>
+    <div class="read">
+      Un artista apre la sua scatola di colori.<br>
+      Il <strong>rosso</strong> è come una mela.<br>
+      Il <strong>giallo</strong> è come il sole.<br>
+      Il <strong>verde</strong> è come l'erba.<br>
+      Il <strong>blu</strong> è come il mare.<br>
+      L'artista è felice quando dipinge. 🎨
+    </div>
+    <p class="instr">Hai letto? Ora prova i giochi qui sotto.</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Tocca</span>
+    <h3>Di che colore è?</h3>
+    <p class="instr">Scegli il colore giusto per ogni cosa.</p>
+
+    <div class="q">
+      <div class="prompt">Il sole è di colore… <span aria-hidden="true">☀️</span></div>
+      <div class="opts">
+        <button class="opt" data-ok="1">giallo</button>
+        <button class="opt">blu</button>
+        <button class="opt">verde</button>
+      </div><span class="praise"></span>
+    </div>
+
+    <div class="q">
+      <div class="prompt">L'erba è di colore… <span aria-hidden="true">🌿</span></div>
+      <div class="opts">
+        <button class="opt">rosso</button>
+        <button class="opt" data-ok="1">verde</button>
+        <button class="opt">giallo</button>
+      </div><span class="praise"></span>
+    </div>
+
+    <div class="q">
+      <div class="prompt">Il mare è di colore… <span aria-hidden="true">🌊</span></div>
+      <div class="opts">
+        <button class="opt">verde</button>
+        <button class="opt">rosso</button>
+        <button class="opt" data-ok="1">blu</button>
+      </div><span class="praise"></span>
+    </div>
+
+    <div class="q">
+      <div class="prompt">La mela è di colore… <span aria-hidden="true">🍎</span></div>
+      <div class="opts">
+        <button class="opt" data-ok="1">rosso</button>
+        <button class="opt">blu</button>
+        <button class="opt">giallo</button>
+      </div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Quaderno</span>
+    <h3>Il quaderno dei colori</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Disegna <b>4 oggetti</b> e scrivi accanto il loro colore in STAMPATELLO.</p>
+      <span class="example">UNA MELA ROSSA</span>
+      <ul>
+        <li>Scrivi <b>5 cose</b> che vedi nella tua stanza e il loro colore.</li>
+        <li>Qual è il tuo colore preferito? Scrivi: IL MIO COLORE PREFERITO È…</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="rosso">Ho finito il Rosso! 🎉</button>
+    <div class="finish-msg">Bravo! Hai colorato la prima pagina. 🍎</div>
+  </div>
+</section>
+
+<!-- ================= GIALLO ================= -->
+<section id="screen-giallo" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#F2B843,#EEA92B)">
+    <span class="a-emoji">☀️</span>
+    <h2>Giallo — La grammatica</h2>
+    <p>Articoli, maschile e femminile, singolare e plurale: la grammatica dell'artista!</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Tocca</span>
+    <h3>Metti l'articolo giusto</h3>
+    <p class="instr">Scegli tra <b>il</b>, <b>lo</b>, <b>la</b>, <b>l'</b>.</p>
+    <div class="q">
+      <div class="prompt"><span class="word-big">sole</span></div>
+      <div class="opts"><button class="opt" data-ok="1">il</button><button class="opt">lo</button><button class="opt">la</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt"><span class="word-big">zaino</span></div>
+      <div class="opts"><button class="opt">il</button><button class="opt" data-ok="1">lo</button><button class="opt">la</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt"><span class="word-big">matita</span></div>
+      <div class="opts"><button class="opt">il</button><button class="opt">lo</button><button class="opt" data-ok="1">la</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt"><span class="word-big">albero</span></div>
+      <div class="opts"><button class="opt">il</button><button class="opt" data-ok="1">l'</button><button class="opt">la</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt"><span class="word-big">amico</span></div>
+      <div class="opts"><button class="opt">il</button><button class="opt" data-ok="1">l'</button><button class="opt">la</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Tocca</span>
+    <h3>Maschile o femminile?</h3>
+    <p class="instr">Per ogni parola scegli <b>M</b> (il) o <b>F</b> (la).</p>
+    <div class="rowlist">
+      <div class="rowitem q"><span class="term">gatto</span><div class="opts"><button class="opt" data-ok="1">Maschile</button><button class="opt">Femminile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">casa</span><div class="opts"><button class="opt">Maschile</button><button class="opt" data-ok="1">Femminile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">fiore</span><div class="opts"><button class="opt" data-ok="1">Maschile</button><button class="opt">Femminile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">penna</span><div class="opts"><button class="opt">Maschile</button><button class="opt" data-ok="1">Femminile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">cane</span><div class="opts"><button class="opt" data-ok="1">Maschile</button><button class="opt">Femminile</button></div><span class="praise"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Tocca</span>
+    <h3>Uno o tanti? (singolare e plurale)</h3>
+    <div class="q">
+      <div class="prompt">Il plurale di <span class="word-big">gatto</span> è…</div>
+      <div class="opts"><button class="opt" data-ok="1">gatti</button><button class="opt">gatte</button><button class="opt">gattos</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Il plurale di <span class="word-big">mela</span> è…</div>
+      <div class="opts"><button class="opt">meli</button><button class="opt" data-ok="1">mele</button><button class="opt">melas</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Il plurale di <span class="word-big">fiore</span> è…</div>
+      <div class="opts"><button class="opt">fiore</button><button class="opt" data-ok="1">fiori</button><button class="opt">fiora</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 4 · Tocca</span>
+    <h3>Nome o azione?</h3>
+    <p class="instr">Il <b>nome</b> è una cosa, un animale, una persona. L'<b>azione</b> (verbo) è qualcosa che si fa.</p>
+    <div class="rowlist">
+      <div class="rowitem q"><span class="term">cane</span><div class="opts"><button class="opt" data-ok="1">Nome</button><button class="opt">Azione</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">correre</span><div class="opts"><button class="opt">Nome</button><button class="opt" data-ok="1">Azione</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">casa</span><div class="opts"><button class="opt" data-ok="1">Nome</button><button class="opt">Azione</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">mangiare</span><div class="opts"><button class="opt">Nome</button><button class="opt" data-ok="1">Azione</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">libro</span><div class="opts"><button class="opt" data-ok="1">Nome</button><button class="opt">Azione</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term">saltare</span><div class="opts"><button class="opt">Nome</button><button class="opt" data-ok="1">Azione</button></div><span class="praise"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 5 · Quaderno</span>
+    <h3>Scrivi tu</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Scrivi in STAMPATELLO:</p>
+      <ul>
+        <li><b>3 nomi di animali</b> (esempio: IL CANE)</li>
+        <li><b>3 nomi di oggetti</b> (esempio: LA MATITA)</li>
+        <li><b>3 azioni</b> (esempio: CORRERE)</li>
+      </ul>
+      <p>Poi metti l'articolo giusto (IL, LO, LA) davanti a ogni nome.</p>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="giallo">Ho finito il Giallo! 🎉</button>
+    <div class="finish-msg">Ottimo! La grammatica dell'artista è tua. ☀️</div>
+  </div>
+</section>
+
+<!-- ================= VERDE ================= -->
+<section id="screen-verde" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#6BB077,#5AA167)">
+    <span class="a-emoji">📖</span>
+    <h2>Verde — Leggi e capisci</h2>
+    <p>Leggi la storia con calma, poi rispondi e metti in ordine.</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Leggi</span>
+    <h3>La gita al mare</h3>
+    <div class="read">
+      Oggi Marco va al <strong>mare</strong> con la sua famiglia.<br>
+      Porta il secchiello e la paletta.<br>
+      Costruisce un grande <strong>castello di sabbia</strong>.<br>
+      Poi mangia un <strong>gelato al cioccolato</strong>.<br>
+      La sera torna a casa molto <strong>contento</strong>. 🌊
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Tocca</span>
+    <h3>Hai capito la storia?</h3>
+    <div class="q">
+      <div class="prompt">Dove va Marco?</div>
+      <div class="opts"><button class="opt" data-ok="1">Al mare</button><button class="opt">In montagna</button><button class="opt">A scuola</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Che cosa costruisce?</div>
+      <div class="opts"><button class="opt">Una barca</button><button class="opt" data-ok="1">Un castello di sabbia</button><button class="opt">Una casa</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Che gelato mangia?</div>
+      <div class="opts"><button class="opt">Alla fragola</button><button class="opt">Al limone</button><button class="opt" data-ok="1">Al cioccolato</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Come si sente Marco?</div>
+      <div class="opts"><button class="opt" data-ok="1">Contento</button><button class="opt">Triste</button><button class="opt">Arrabbiato</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Tocca</span>
+    <h3>Metti la storia in ordine</h3>
+    <p class="instr">Tocca le frasi nell'ordine giusto: prima, seconda, terza, quarta. Poi premi <b>Controlla</b>.</p>
+    <div class="order" data-solution="a,b,c,d">
+      <div class="order-items">
+        <button class="order-item" data-id="c"><span class="num"></span> Marco mangia un gelato al cioccolato.</button>
+        <button class="order-item" data-id="a"><span class="num"></span> Marco arriva al mare con la famiglia.</button>
+        <button class="order-item" data-id="d"><span class="num"></span> La sera Marco torna a casa contento.</button>
+        <button class="order-item" data-id="b"><span class="num"></span> Marco costruisce un castello di sabbia.</button>
+      </div>
+      <div class="order-actions">
+        <button class="mini-btn primary" data-order-check>Controlla</button>
+        <button class="mini-btn" data-order-reset>Ricomincia</button>
+      </div>
+      <div class="order-msg" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 4 · Quaderno</span>
+    <h3>La tua giornata al mare</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Rispondi con una frase intera:</p>
+      <ul>
+        <li>Che cosa ti piace fare al mare?</li>
+        <li>Che gelato scegli tu?</li>
+      </ul>
+      <p>Poi <b>disegna</b> la tua giornata al mare 🖍️</p>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="verde">Ho finito il Verde! 🎉</button>
+    <div class="finish-msg">Perfetto! Hai letto e capito benissimo. 📖</div>
+  </div>
+</section>
+
+<!-- ================= BLU ================= -->
+<section id="screen-blu" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#4E8AC0,#3E7CB1)">
+    <span class="a-emoji">🤝</span>
+    <h2>Blu — Le parole gentili</h2>
+    <p>Le parole gentili aprono tante porte. Scegli la cosa giusta da dire!</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Tocca</span>
+    <h3>Che cosa dici quando…?</h3>
+    <div class="q">
+      <div class="prompt">È mattina e incontri la tua prof. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Buongiorno!</button><button class="opt">Ehi, tu!</button><button class="opt">(giro la testa)</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Un compagno ti presta una matita. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Grazie!</button><button class="opt">Era ora.</button><button class="opt">Dammi anche la gomma.</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Ti serve la gomma del compagno. Come la chiedi?</div>
+      <div class="opts"><button class="opt" data-ok="1">Me la presti, per favore?</button><button class="opt">Dammi la gomma!</button><button class="opt">Prendo la tua gomma.</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Senza volere urti un compagno. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Scusa!</button><button class="opt">Spostati!</button><button class="opt">Non è colpa mia.</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Non hai capito la spiegazione. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Può ripetere, per favore?</button><button class="opt">Boh.</button><button class="opt">Non mi interessa.</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Finisce la lezione e vai a casa. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Arrivederci!</button><button class="opt">(esco senza dire niente)</button><button class="opt">Finalmente!</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Tocca</span>
+    <h3>Gentile o non gentile?</h3>
+    <div class="rowlist">
+      <div class="rowitem q"><span class="term" style="min-width:230px">«Per favore, mi passi il colore?»</span><div class="opts"><button class="opt" data-ok="1">Gentile</button><button class="opt">Non gentile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term" style="min-width:230px">«Dammi subito quel colore!»</span><div class="opts"><button class="opt">Gentile</button><button class="opt" data-ok="1">Non gentile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term" style="min-width:230px">«Grazie mille!»</span><div class="opts"><button class="opt" data-ok="1">Gentile</button><button class="opt">Non gentile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term" style="min-width:230px">«Ottimo lavoro!»</span><div class="opts"><button class="opt" data-ok="1">Gentile</button><button class="opt">Non gentile</button></div><span class="praise"></span></div>
+      <div class="rowitem q"><span class="term" style="min-width:230px">«Non capisci niente.»</span><div class="opts"><button class="opt">Gentile</button><button class="opt" data-ok="1">Non gentile</button></div><span class="praise"></span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Tocca</span>
+    <h3>Con chi parli?</h3>
+    <p class="instr">Con un adulto si dà del «Lei». Con un amico si dà del «tu».</p>
+    <div class="q">
+      <div class="prompt">Come saluti la tua <b>prof</b>?</div>
+      <div class="opts"><button class="opt" data-ok="1">Buongiorno, come sta?</button><button class="opt">Ciao, come stai?</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Come saluti il tuo <b>amico</b>?</div>
+      <div class="opts"><button class="opt">Buongiorno, come sta?</button><button class="opt" data-ok="1">Ciao, come stai?</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 4 · Quaderno & voce</span>
+    <h3>Prova le parole gentili</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Con una persona di famiglia, prova questi mini-dialoghi <b>ad alta voce</b>:</p>
+      <ul>
+        <li>Chiedere una cosa dicendo «per favore».</li>
+        <li>Dire «grazie» quando ricevi qualcosa.</li>
+        <li>Salutare quando entri e quando esci.</li>
+      </ul>
+      <p>Poi scrivi <b>3 frasi gentili</b> che hai detto oggi.</p>
+      <span class="example">GRAZIE, SEI STATO GENTILE!</span>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="blu">Ho finito il Blu! 🎉</button>
+    <div class="finish-msg">Sì! Sei un campione di gentilezza. 🤝</div>
+  </div>
+</section>
+
+<!-- ================= ARANCIONE ================= -->
+<section id="screen-arancione" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#F0964C,#EC873A)">
+    <span class="a-emoji">😊</span>
+    <h2>Arancione — Come ti senti?</h2>
+    <p>Le emozioni hanno un nome e una faccia. Impariamo a riconoscerle!</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Collega</span>
+    <h3>Collega la faccia alla parola</h3>
+    <p class="instr">Tocca una faccia e poi la parola giusta.</p>
+    <div class="match" data-match="emozioni">
+      <div class="match-col">
+        <button class="match-item" data-key="felice" data-side="a" aria-label="faccia felice">
+          <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFD98A" stroke="#E9B84E" stroke-width="2"/><circle cx="21" cy="25" r="3.2" fill="#3A2F1E"/><circle cx="39" cy="25" r="3.2" fill="#3A2F1E"/><path d="M19 36 Q30 47 41 36" fill="none" stroke="#3A2F1E" stroke-width="3.2" stroke-linecap="round"/><circle cx="15" cy="34" r="4" fill="#F5A6A0" opacity=".6"/><circle cx="45" cy="34" r="4" fill="#F5A6A0" opacity=".6"/></svg>
+        </button>
+        <button class="match-item" data-key="triste" data-side="a" aria-label="faccia triste">
+          <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFD98A" stroke="#E9B84E" stroke-width="2"/><path d="M16 22 L26 26" stroke="#3A2F1E" stroke-width="2.6" stroke-linecap="round"/><path d="M44 22 L34 26" stroke="#3A2F1E" stroke-width="2.6" stroke-linecap="round"/><circle cx="21" cy="28" r="3.2" fill="#3A2F1E"/><circle cx="39" cy="28" r="3.2" fill="#3A2F1E"/><path d="M20 44 Q30 35 40 44" fill="none" stroke="#3A2F1E" stroke-width="3.2" stroke-linecap="round"/><path d="M40 32 q2 5 0 8" stroke="#7Fb6E0" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>
+        </button>
+        <button class="match-item" data-key="arrabbiato" data-side="a" aria-label="faccia arrabbiata">
+          <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFC98A" stroke="#E9A24E" stroke-width="2"/><path d="M16 20 L27 25" stroke="#3A2F1E" stroke-width="3" stroke-linecap="round"/><path d="M44 20 L33 25" stroke="#3A2F1E" stroke-width="3" stroke-linecap="round"/><circle cx="22" cy="29" r="3.2" fill="#3A2F1E"/><circle cx="38" cy="29" r="3.2" fill="#3A2F1E"/><path d="M20 43 Q30 37 40 43" fill="none" stroke="#3A2F1E" stroke-width="3.2" stroke-linecap="round"/></svg>
+        </button>
+        <button class="match-item" data-key="spaventato" data-side="a" aria-label="faccia spaventata">
+          <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFD98A" stroke="#E9B84E" stroke-width="2"/><path d="M15 20 Q21 16 27 20" stroke="#3A2F1E" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 20 Q39 16 45 20" stroke="#3A2F1E" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="21" cy="28" r="4.5" fill="#fff" stroke="#3A2F1E" stroke-width="2"/><circle cx="39" cy="28" r="4.5" fill="#fff" stroke="#3A2F1E" stroke-width="2"/><circle cx="21" cy="28" r="2" fill="#3A2F1E"/><circle cx="39" cy="28" r="2" fill="#3A2F1E"/><ellipse cx="30" cy="43" rx="5" ry="6" fill="#3A2F1E"/></svg>
+        </button>
+        <button class="match-item" data-key="sorpreso" data-side="a" aria-label="faccia sorpresa">
+          <svg width="60" height="60" viewBox="0 0 60 60"><circle cx="30" cy="30" r="26" fill="#FFD98A" stroke="#E9B84E" stroke-width="2"/><path d="M15 19 Q21 15 27 19" stroke="#3A2F1E" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M33 19 Q39 15 45 19" stroke="#3A2F1E" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="21" cy="27" r="3.4" fill="#3A2F1E"/><circle cx="39" cy="27" r="3.4" fill="#3A2F1E"/><circle cx="30" cy="42" r="6" fill="#3A2F1E"/></svg>
+        </button>
+      </div>
+      <div class="match-col">
+        <button class="match-item" data-key="arrabbiato" data-side="b">arrabbiato 😠</button>
+        <button class="match-item" data-key="sorpreso" data-side="b">sorpreso 😮</button>
+        <button class="match-item" data-key="felice" data-side="b">felice 😊</button>
+        <button class="match-item" data-key="spaventato" data-side="b">spaventato 😨</button>
+        <button class="match-item" data-key="triste" data-side="b">triste 😢</button>
+      </div>
+    </div>
+    <div class="match-hint">Suggerimento: quando una coppia è giusta diventa verde. 💚</div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Tocca</span>
+    <h3>Come ti senti se…?</h3>
+    <div class="q">
+      <div class="prompt">Hai vinto un premio con il tuo disegno.</div>
+      <div class="opts"><button class="opt" data-ok="1">Felice 😊</button><button class="opt">Triste 😢</button><button class="opt">Arrabbiato 😠</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Hai perso il tuo disegno preferito.</div>
+      <div class="opts"><button class="opt">Felice 😊</button><button class="opt" data-ok="1">Triste 😢</button><button class="opt">Sorpreso 😮</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Un cane grande abbaia forte vicino a te.</div>
+      <div class="opts"><button class="opt">Felice 😊</button><button class="opt" data-ok="1">Spaventato 😨</button><button class="opt">Annoiato 😐</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Ti fanno un regalo a sorpresa.</div>
+      <div class="opts"><button class="opt" data-ok="1">Sorpreso 😮</button><button class="opt">Triste 😢</button><button class="opt">Arrabbiato 😠</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Qualcuno rompe il tuo disegno apposta.</div>
+      <div class="opts"><button class="opt">Felice 😊</button><button class="opt">Sorpreso 😮</button><button class="opt" data-ok="1">Arrabbiato 😠</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Tocca</span>
+    <h3>Cosa puoi fare?</h3>
+    <div class="q">
+      <div class="prompt">Un amico è triste. Cosa fai?</div>
+      <div class="opts"><button class="opt" data-ok="1">Gli chiedo: «Cosa c'è? Posso aiutarti?»</button><button class="opt">Rido di lui.</button><button class="opt">Vado via.</button></div><span class="praise"></span>
+    </div>
+    <div class="q">
+      <div class="prompt">Hai fatto arrabbiare un amico. Cosa dici?</div>
+      <div class="opts"><button class="opt" data-ok="1">Scusa, non volevo.</button><button class="opt">Peggio per te.</button><button class="opt">(non dico niente)</button></div><span class="praise"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 4 · Quaderno</span>
+    <h3>Le facce delle emozioni</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <ul>
+        <li>Disegna la tua faccia quando sei <b>FELICE</b>. Scrivi una cosa che ti rende felice.</li>
+        <li>Disegna la tua faccia quando sei <b>ARRABBIATO</b>. Scrivi cosa fai per stare meglio.</li>
+      </ul>
+      <span class="example">QUANDO SONO ARRABBIATO FACCIO UN RESPIRO.</span>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="arancione">Ho finito l'Arancione! 🎉</button>
+    <div class="finish-msg">Grande! Ora conosci le emozioni. 😊</div>
+  </div>
+</section>
+
+<!-- ================= VIOLA ================= -->
+<section id="screen-viola" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header" style="background:linear-gradient(150deg,#9A7CC0,#8B6BB1)">
+    <span class="a-emoji">🖌️</span>
+    <h2>Viola — Racconta e disegna</h2>
+    <p>Qui sei tu l'artista: disegna sullo schermo e poi racconta con le parole.</p>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 1 · Disegna</span>
+    <h3>Il tuo animale fantastico</h3>
+    <p class="instr">Scegli un colore e disegna un animale inventato. 🖍️</p>
+    <div class="canvas-wrap">
+      <canvas id="paint" width="760" height="440"></canvas>
+    </div>
+    <div class="paint-tools">
+      <button class="swatch active" style="background:#E8574B" data-color="#E8574B" aria-label="rosso"></button>
+      <button class="swatch" style="background:#EEA92B" data-color="#EEA92B" aria-label="giallo"></button>
+      <button class="swatch" style="background:#5AA167" data-color="#5AA167" aria-label="verde"></button>
+      <button class="swatch" style="background:#3E7CB1" data-color="#3E7CB1" aria-label="blu"></button>
+      <button class="swatch" style="background:#8B6BB1" data-color="#8B6BB1" aria-label="viola"></button>
+      <button class="swatch" style="background:#3A2F1E" data-color="#3A2F1E" aria-label="marrone"></button>
+      <button class="tool-btn" data-eraser>🧽 Gomma</button>
+      <button class="tool-btn" data-clear>🗑️ Pulisci</button>
+      <span class="brush-row">Tratto: <input type="range" id="brush" min="3" max="26" value="8"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 2 · Quaderno</span>
+    <h3>Racconta il tuo animale</h3>
+    <p class="instr">Guarda il tuo disegno. Poi copia queste frasi sul quaderno e completale in STAMPATELLO.</p>
+    <div class="frames">
+      <div class="frame">IL MIO ANIMALE SI CHIAMA <span class="blank">___________</span></div>
+      <div class="frame">È DI COLORE <span class="blank">___________</span></div>
+      <div class="frame">GLI PIACE <span class="blank">___________</span></div>
+      <div class="frame">VIVE <span class="blank">___________</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 3 · Quaderno</span>
+    <h3>La tua piccola storia</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Scegli un inizio e continua la storia con <b>4 o 5 frasi</b>. Poi disegnala!</p>
+      <ul>
+        <li>«Un giorno ho trovato una scatola magica…»</li>
+        <li>«Il mio animale fantastico è arrivato a scuola…»</li>
+        <li>«C'era una volta un colore che parlava…»</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="card">
+    <span class="task-num">Attività 4 · Quaderno</span>
+    <h3>Il diario dei colori</h3>
+    <div class="quad">
+      <span class="q-label">✏️ Sul quaderno</span>
+      <p>Per una settimana, ogni giorno scrivi <b>una frase</b> su una cosa che hai fatto e scegli il colore del tuo giorno.</p>
+      <span class="example">OGGI HO NUOTATO. IL MIO GIORNO È BLU.</span>
+    </div>
+  </div>
+
+  <div class="finish-wrap">
+    <button class="btn-finish" data-finish="viola">Ho finito il Viola! 🎉</button>
+    <div class="finish-msg">Evviva! Sei un vero artista delle parole. 🖌️</div>
+  </div>
+</section>
+
+<!-- ================= QUADERNO INDEX ================= -->
+<section id="screen-quaderno" class="screen">
+  <div class="backbar no-print"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="act-header no-print" style="background:linear-gradient(150deg,#7C7468,#5C554B)">
+    <span class="a-emoji">📓</span>
+    <h2>Tutti i compiti sul quaderno</h2>
+    <p>Qui trovi in un solo posto tutte le cose da scrivere e disegnare. Si può stampare.</p>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:1.4rem;margin-bottom:14px">📓 Compiti d'estate sul quaderno — Italiano</h2>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#E8574B"></span> Rosso — Parole e colori</h3>
+      <ul>
+        <li>Disegna 4 oggetti e scrivi il loro colore (es. UNA MELA ROSSA).</li>
+        <li>Scrivi 5 cose della tua stanza con il loro colore.</li>
+        <li>Scrivi qual è il tuo colore preferito.</li>
+      </ul>
+    </div>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#EEA92B"></span> Giallo — La grammatica</h3>
+      <ul>
+        <li>Scrivi 3 nomi di animali, 3 nomi di oggetti, 3 azioni.</li>
+        <li>Metti l'articolo giusto (IL, LO, LA) davanti a ogni nome.</li>
+      </ul>
+    </div>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#5AA167"></span> Verde — Leggi e capisci</h3>
+      <ul>
+        <li>Rispondi con una frase: cosa ti piace fare al mare? Che gelato scegli?</li>
+        <li>Disegna la tua giornata al mare.</li>
+      </ul>
+    </div>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#3E7CB1"></span> Blu — Le parole gentili</h3>
+      <ul>
+        <li>Prova ad alta voce: chiedere «per favore», dire «grazie», salutare.</li>
+        <li>Scrivi 3 frasi gentili che hai detto oggi.</li>
+      </ul>
+    </div>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#EC873A"></span> Arancione — Come ti senti?</h3>
+      <ul>
+        <li>Disegna la tua faccia FELICE e scrivi una cosa che ti rende felice.</li>
+        <li>Disegna la tua faccia ARRABBIATO e scrivi cosa fai per stare meglio.</li>
+      </ul>
+    </div>
+
+    <div class="qi-block">
+      <h3><span class="qi-dot" style="background:#8B6BB1"></span> Viola — Racconta e disegna</h3>
+      <ul>
+        <li>Disegna un animale fantastico e completa le 4 frasi (nome, colore, cosa gli piace, dove vive).</li>
+        <li>Scrivi una piccola storia di 4-5 frasi e disegnala.</li>
+        <li>Diario dei colori: per una settimana, una frase al giorno + il colore del giorno.</li>
+      </ul>
+    </div>
+
+    <div class="sig-quad">
+      <div class="sig-name">prof. Flavio</div>
+      <div class="sig-role">Buon lavoro e buona estate!</div>
+    </div>
+
+    <div style="text-align:center;margin-top:20px" class="no-print">
+      <button class="print-btn" id="printBtn">🖨️ Stampa questa pagina</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DIPLOMA ================= -->
+<section id="screen-diploma" class="screen">
+  <div class="backbar"><button class="btn-back" data-goto="screen-home">← Torna al taccuino</button></div>
+  <div class="diploma">
+    <div class="seal">🏅</div>
+    <div class="kicker" style="font-family:var(--display);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);font-size:.75rem">Diploma</div>
+    <h2>Artista delle Parole</h2>
+    <div class="rainbow"></div>
+    <p class="count" id="diplomaCount">Hai completato 0 colori su 6.</p>
+    <div class="stars" id="diplomaStars">☆ ☆ ☆ ☆ ☆ ☆</div>
+    <p id="diplomaMsg">Completa i colori del tuo taccuino e torna qui a vedere il diploma crescere! 🎨</p>
+    <div class="signature">
+      <div class="sig-line"></div>
+      <div class="sig-name">prof. Flavio</div>
+      <div class="sig-role">Il tuo insegnante</div>
+    </div>
+  </div>
+</section>
+
+<div class="site-footer no-print">Il taccuino delle parole • Compiti d'estate d'italiano 🎨<br>a cura del prof. Flavio</div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var PRAISE = ["Bravo!","Ottimo!","Perfetto!","Sì!","Grande!","Evviva!","Che artista!","Benissimo!"];
+  var done = {}; // completed sections
+  var STORAGE_KEY = 'estateAColoriProgress';
+
+  function loadProgress(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){ done = JSON.parse(raw) || {}; }
+    }catch(err){ done = {}; }
+  }
+  function saveProgress(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(done)); }catch(err){ /* memoria non disponibile: si continua senza salvare */ }
+  }
+
+  /* ---------- navigation ---------- */
+  function showScreen(id){
+    var screens = document.querySelectorAll('.screen');
+    for(var i=0;i<screens.length;i++) screens[i].classList.remove('active');
+    var el = document.getElementById(id);
+    if(el){ el.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-goto]');
+    if(t){ showScreen(t.getAttribute('data-goto')); }
+  });
+
+  /* ---------- multiple choice / categorize ---------- */
+  document.addEventListener('click', function(e){
+    var opt = e.target.closest('.opt');
+    if(!opt || opt.disabled) return;
+    var q = opt.closest('.q');
+    if(q && q.classList.contains('solved')) return;
+    if(opt.getAttribute('data-ok') === '1'){
+      opt.classList.add('correct');
+      var sibs = q.querySelectorAll('.opt');
+      for(var i=0;i<sibs.length;i++){ sibs[i].disabled = true; }
+      q.classList.add('solved');
+      var pr = q.querySelector('.praise');
+      if(pr) pr.textContent = ' ' + PRAISE[Math.floor(Math.random()*PRAISE.length)];
+    } else {
+      opt.classList.add('wrong');
+      setTimeout(function(){ opt.classList.remove('wrong'); }, 450);
+    }
+  });
+
+  /* ---------- matching ---------- */
+  (function(){
+    var boards = document.querySelectorAll('.match');
+    boards.forEach(function(board){
+      var selected = null;
+      board.addEventListener('click', function(e){
+        var item = e.target.closest('.match-item');
+        if(!item || item.classList.contains('matched')) return;
+        if(!selected){
+          selected = item; item.classList.add('sel'); return;
+        }
+        if(selected === item){ item.classList.remove('sel'); selected = null; return; }
+        var sameKey = selected.getAttribute('data-key') === item.getAttribute('data-key');
+        var diffSide = selected.getAttribute('data-side') !== item.getAttribute('data-side');
+        if(sameKey && diffSide){
+          selected.classList.remove('sel');
+          selected.classList.add('matched'); item.classList.add('matched');
+          selected = null;
+        } else {
+          var a = selected, b = item;
+          a.classList.add('miss'); b.classList.add('miss'); a.classList.remove('sel');
+          setTimeout(function(){ a.classList.remove('miss'); b.classList.remove('miss'); }, 450);
+          selected = null;
+        }
+      });
+    });
+  })();
+
+  /* ---------- ordering ---------- */
+  (function(){
+    var blocks = document.querySelectorAll('.order');
+    blocks.forEach(function(block){
+      var solution = block.getAttribute('data-solution').split(',');
+      var chosen = [];
+      var msg = block.querySelector('.order-msg');
+      var locked = false;
+
+      block.addEventListener('click', function(e){
+        var item = e.target.closest('.order-item');
+        if(item && !locked && !item.classList.contains('used')){
+          item.classList.add('used');
+          chosen.push(item.getAttribute('data-id'));
+          item.querySelector('.num').textContent = chosen.length;
+          return;
+        }
+        if(e.target.closest('[data-order-check]')){
+          if(locked) return;
+          if(chosen.length < solution.length){
+            msg.textContent = 'Tocca tutte le frasi in ordine, poi controlla.';
+            msg.className = 'order-msg no';
+            return;
+          }
+          var ok = chosen.join(',') === solution.join(',');
+          if(ok){
+            msg.textContent = '🌟 Perfetto! La storia è in ordine giusto.';
+            msg.className = 'order-msg ok';
+            locked = true;
+            block.querySelectorAll('.order-item').forEach(function(it){ it.classList.add('locked'); });
+          } else {
+            msg.textContent = 'Quasi! Riprova a metterle in ordine.';
+            msg.className = 'order-msg no';
+            var items = block.querySelectorAll('.order-item');
+            items.forEach(function(it){ it.classList.add('miss'); });
+            setTimeout(function(){ items.forEach(function(it){ it.classList.remove('miss'); }); }, 450);
+            resetOrder();
+          }
+          return;
+        }
+        if(e.target.closest('[data-order-reset]')){
+          if(locked) return;
+          resetOrder(); msg.textContent = ''; msg.className = 'order-msg';
+        }
+      });
+
+      function resetOrder(){
+        chosen = [];
+        block.querySelectorAll('.order-item').forEach(function(it){
+          it.classList.remove('used'); it.querySelector('.num').textContent = '';
+        });
+      }
+    });
+  })();
+
+  /* ---------- finish buttons ---------- */
+  document.addEventListener('click', function(e){
+    var btn = e.target.closest('[data-finish]');
+    if(!btn) return;
+    var key = btn.getAttribute('data-finish');
+    done[key] = true;
+    saveProgress();
+    var msg = btn.parentNode.querySelector('.finish-msg');
+    if(msg) msg.classList.add('show');
+    updateHome();
+    updateDiploma();
+  });
+
+  function updateHome(){
+    document.querySelectorAll('.blob').forEach(function(b){
+      if(done[b.getAttribute('data-key')]) b.classList.add('done');
+    });
+  }
+
+  function updateDiploma(){
+    var n = Object.keys(done).length;
+    var countEl = document.getElementById('diplomaCount');
+    var starsEl = document.getElementById('diplomaStars');
+    var msgEl = document.getElementById('diplomaMsg');
+    if(countEl) countEl.textContent = 'Hai completato ' + n + ' colori su 6.';
+    if(starsEl){
+      var s = '';
+      for(var i=0;i<6;i++){ s += (i<n?'★':'☆') + (i<5?' ':''); }
+      starsEl.textContent = s;
+    }
+    if(msgEl){
+      if(n>=6) msgEl.textContent = '🎉 Hai completato tutto il taccuino! Sei un vero Artista delle Parole. Complimenti!';
+      else if(n>=3) msgEl.textContent = 'Che bravo! Sei a metà strada. Continua con gli altri colori! 🎨';
+      else if(n>=1) msgEl.textContent = 'Hai iniziato benissimo! Completa gli altri colori del taccuino. 🖍️';
+    }
+  }
+
+  /* ---------- restore saved progress ---------- */
+  loadProgress();
+  updateHome();
+  updateDiploma();
+  document.querySelectorAll('[data-finish]').forEach(function(btn){
+    var key = btn.getAttribute('data-finish');
+    if(done[key]){
+      var msg = btn.parentNode.querySelector('.finish-msg');
+      if(msg) msg.classList.add('show');
+    }
+  });
+
+  /* ---------- print ---------- */
+  var printBtn = document.getElementById('printBtn');
+  if(printBtn){ printBtn.addEventListener('click', function(){ window.print(); }); }
+
+  /* ---------- drawing canvas ---------- */
+  (function(){
+    var canvas = document.getElementById('paint');
+    if(!canvas) return;
+    var ctx = canvas.getContext('2d');
+    var color = '#E8574B';
+    var size = 8;
+    var drawing = false;
+    var erasing = false;
+
+    function pos(e){
+      var r = canvas.getBoundingClientRect();
+      var sx = canvas.width / r.width, sy = canvas.height / r.height;
+      var cx = (e.touches ? e.touches[0].clientX : e.clientX);
+      var cy = (e.touches ? e.touches[0].clientY : e.clientY);
+      return { x:(cx - r.left)*sx, y:(cy - r.top)*sy };
+    }
+    function start(e){ drawing = true; var p = pos(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); draw(e); e.preventDefault(); }
+    function draw(e){
+      if(!drawing) return;
+      var p = pos(e);
+      ctx.lineTo(p.x,p.y);
+      ctx.strokeStyle = erasing ? '#FFFFFF' : color;
+      ctx.lineWidth = erasing ? size*2.4 : size;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.stroke();
+      e.preventDefault();
+    }
+    function stop(){ drawing = false; }
+
+    canvas.addEventListener('mousedown', start);
+    canvas.addEventListener('mousemove', draw);
+    window.addEventListener('mouseup', stop);
+    canvas.addEventListener('touchstart', start, {passive:false});
+    canvas.addEventListener('touchmove', draw, {passive:false});
+    window.addEventListener('touchend', stop);
+
+    document.querySelectorAll('.swatch').forEach(function(sw){
+      sw.addEventListener('click', function(){
+        erasing = false;
+        color = sw.getAttribute('data-color');
+        document.querySelectorAll('.swatch').forEach(function(s){ s.classList.remove('active'); });
+        sw.classList.add('active');
+      });
+    });
+    var eraserBtn = document.querySelector('[data-eraser]');
+    if(eraserBtn) eraserBtn.addEventListener('click', function(){
+      erasing = true;
+      document.querySelectorAll('.swatch').forEach(function(s){ s.classList.remove('active'); });
+    });
+    var clearBtn = document.querySelector('[data-clear]');
+    if(clearBtn) clearBtn.addEventListener('click', function(){ ctx.clearRect(0,0,canvas.width,canvas.height); });
+    var brush = document.getElementById('brush');
+    if(brush) brush.addEventListener('input', function(){ size = parseInt(brush.value,10); });
+  })();
+
+})();
+</script>
+</body>
+</html>
